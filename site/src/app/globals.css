@@ -1,0 +1,416 @@
+@import "tailwindcss";
+
+/*
+ * ─────────────────────────────────────────────────────────────────────────
+ *  BACKSTAGE SKETCHBOOK: design tokens
+ *  Minimal colour (graphite, cream, one olive accent) + maximal type & motion.
+ *  Components use ROLE colours (bg-bg, bg-surface, text-ink, text-muted…).
+ *  Change the values here to re-theme the whole site.
+ * ─────────────────────────────────────────────────────────────────────────
+ */
+@theme {
+  /* Brand palette */
+  --color-cream: #ebe9dd;
+  --color-sand: #d4c7af;
+  --color-sage: #a8a696;
+  --color-taupe: #766b5d;
+  --color-coal: #141312; /* near-black, for text on light chips */
+  --color-olive: #aea989;
+
+  /* Roles (dark mode) */
+  --color-bg: #141312; /* page: warm graphite */
+  --color-deep: #0d0c0b; /* footer, overlays, form fields */
+  --color-surface: #1e1c1a; /* cards, bands */
+  --color-ink: #ebe9dd; /* text: cream */
+  --color-muted: #a8a696; /* secondary text: sage */
+
+  /* Seven typefaces, maximalist on purpose */
+  --font-poster: var(--font-anton), Impact, "Arial Narrow", sans-serif;
+  --font-scrawl: var(--font-rock-salt), "Comic Sans MS", cursive;
+  --font-brand: var(--font-montserrat-alternates), ui-sans-serif, sans-serif;
+  --font-display: var(--font-dm-serif-display), ui-serif, Georgia, serif;
+  --font-serif: var(--font-lora), ui-serif, Georgia, serif;
+  --font-sans: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
+  --font-soft: var(--font-quicksand), ui-sans-serif, sans-serif;
+
+  --ease-bounce: cubic-bezier(0.2, 0.9, 0.2, 1.25);
+  --ease-out-soft: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+  --animate-rise: rise 0.8s var(--ease-out-soft) both;
+  --animate-pop: pop 0.7s var(--ease-bounce) both;
+  --animate-spin-slow: spin 22s linear infinite;
+  --animate-wobble: wobble 3.5s ease-in-out infinite;
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(28px);
+    }
+  }
+  @keyframes pop {
+    from {
+      opacity: 0;
+      transform: scale(0.4) rotate(-14deg);
+    }
+  }
+  @keyframes wobble {
+    0%,
+    100% {
+      rotate: var(--tilt, -4deg);
+    }
+    50% {
+      rotate: calc(var(--tilt, -4deg) * -0.6);
+    }
+  }
+}
+
+/* ── Base ─────────────────────────────────────────────────────────────── */
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    color-scheme: dark;
+  }
+
+  body {
+    @apply bg-bg font-sans text-ink antialiased;
+    overflow-x: clip;
+  }
+
+  ::selection {
+    @apply bg-olive text-coal;
+  }
+
+  :focus-visible {
+    @apply rounded-sm outline-2 outline-offset-4 outline-olive;
+  }
+
+  h1,
+  h2 {
+    @apply font-poster font-normal tracking-tight uppercase;
+    line-height: 0.9;
+  }
+
+  h3,
+  h4 {
+    @apply font-display;
+  }
+}
+
+/* ── Building blocks ──────────────────────────────────────────────────── */
+@utility container-page {
+  @apply mx-auto w-full max-w-7xl px-5 sm:px-8;
+}
+
+/* Tiny uppercase label */
+@utility eyebrow {
+  @apply font-sans text-[0.7rem] font-bold tracking-[0.3em] text-olive uppercase;
+}
+
+/* Handwritten note */
+@utility scrawl {
+  @apply font-scrawl leading-snug text-sand normal-case;
+}
+
+/* Hollow poster letters: the text colour becomes the outline colour */
+@utility outline-text {
+  -webkit-text-fill-color: transparent;
+  -webkit-text-stroke: 1.5px currentColor;
+}
+
+/* Fill hollow letters back in (e.g. group-hover:outline-fill) */
+@utility outline-fill {
+  -webkit-text-fill-color: currentColor;
+}
+
+@utility btn {
+  @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-full px-6 py-3 font-sans text-sm font-bold tracking-wide uppercase transition duration-300 disabled:cursor-not-allowed disabled:opacity-50;
+}
+
+@utility btn-primary {
+  @apply btn bg-ink text-coal hover:-translate-y-0.5 hover:-rotate-2 hover:bg-olive;
+}
+
+@utility btn-accent {
+  @apply btn bg-olive text-coal hover:-translate-y-0.5 hover:rotate-2 hover:bg-sand;
+}
+
+@utility btn-ghost {
+  @apply btn border-2 border-ink/30 text-ink hover:-translate-y-0.5 hover:border-olive hover:text-olive;
+}
+
+@utility tag {
+  @apply inline-flex items-center rounded-full border border-olive/40 px-3 py-1 font-sans text-[0.7rem] font-bold tracking-wider text-sand uppercase;
+}
+
+/* Rotated sticker: set --tilt inline to change the angle */
+@utility sticker {
+  @apply inline-flex items-center justify-center bg-olive px-3 py-1.5 font-poster text-sm tracking-wide text-coal uppercase shadow-[3px_3px_0_0] shadow-deep;
+  rotate: var(--tilt, -4deg);
+}
+
+/* Strip of masking tape, for polaroids and art */
+@utility tape {
+  @apply relative;
+  &::before {
+    content: "";
+    position: absolute;
+    z-index: 2;
+    top: -12px;
+    left: 50%;
+    width: 84px;
+    height: 24px;
+    translate: -50% 0;
+    rotate: var(--tape-tilt, -3deg);
+    background: rgb(212 199 175 / 0.55);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.3);
+    backdrop-filter: blur(1px);
+  }
+}
+
+/* Polaroid frame */
+@utility polaroid {
+  @apply bg-cream p-2.5 pb-10 shadow-[0_18px_40px_-12px_rgb(0_0_0_/_0.7)] transition duration-500;
+  rotate: var(--tilt, 0deg);
+}
+
+@utility card {
+  @apply overflow-hidden rounded-xl bg-surface/70 ring-1 ring-ink/10 transition duration-300;
+}
+
+@utility card-hover {
+  @apply hover:-translate-y-1 hover:ring-olive/50;
+}
+
+@utility field {
+  @apply w-full rounded-lg border border-ink/15 bg-deep px-3 py-2.5 text-sm text-ink placeholder:text-muted/60 focus:border-olive focus:outline-none;
+}
+
+@utility label {
+  @apply mb-1.5 block font-sans text-xs font-bold tracking-wider text-ink uppercase;
+}
+
+/* Faint dotted paper, used behind the art sections */
+@utility paper {
+  background-image:
+    radial-gradient(rgb(235 233 221 / 0.06) 1px, transparent 1px),
+    radial-gradient(rgb(235 233 221 / 0.035) 1px, transparent 1px);
+  background-size:
+    22px 22px,
+    9px 9px;
+  background-position:
+    0 0,
+    4px 6px;
+}
+
+/* Lined notebook paper */
+@utility lined {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0 31px,
+    rgb(235 233 221 / 0.08) 31px 32px
+  );
+}
+
+/* ── Film grain over everything (rock-poster texture) ────────────────── */
+@utility grain {
+  &::after {
+    content: "";
+    position: fixed;
+    inset: -50%;
+    z-index: 70;
+    pointer-events: none;
+    opacity: 0.09;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    animation: grain 0.9s steps(5) infinite;
+  }
+}
+
+@keyframes grain {
+  0% { transform: translate(0, 0); }
+  20% { transform: translate(-3%, 2%); }
+  40% { transform: translate(2%, -4%); }
+  60% { transform: translate(-4%, -1%); }
+  80% { transform: translate(3%, 3%); }
+  100% { transform: translate(0, 0); }
+}
+
+/* ── Letter-by-letter entrance (see <Letters>) ───────────────────────── */
+.letter {
+  display: inline-block;
+  animation: letter-in 0.9s var(--ease-bounce) both;
+  animation-delay: calc(var(--i) * 55ms + var(--d, 0ms));
+}
+@keyframes letter-in {
+  from {
+    opacity: 0;
+    transform: translateY(70%) rotate(10deg) scale(0.9);
+  }
+}
+
+/* ── Marquee ─────────────────────────────────────────────────────────── */
+.marquee {
+  display: flex;
+  width: max-content;
+  animation: marquee var(--speed, 32s) linear infinite;
+}
+.marquee[data-reverse] {
+  animation-direction: reverse;
+}
+.marquee-wrap:hover .marquee {
+  animation-play-state: paused;
+}
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* ── Hand-drawn scribbles that draw themselves ───────────────────────── */
+.draw path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: draw 1.2s var(--ease-out-soft) forwards;
+  animation-delay: var(--d, 0.4s);
+}
+@keyframes draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* ── Scroll-driven reveals (no JavaScript; visible anyway if unsupported) ─ */
+@supports (animation-timeline: view()) {
+  .reveal {
+    animation: reveal linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 28%;
+  }
+  .reveal-tilt {
+    animation: reveal-tilt linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 32%;
+  }
+  .reveal-x {
+    animation: reveal-x linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 35%;
+  }
+  .parallax-slow {
+    animation: drift linear both;
+    animation-timeline: view();
+  }
+  .draw-on-view path {
+    stroke-dasharray: 1;
+    animation: draw-view linear both;
+    animation-timeline: view();
+    animation-range: entry 10% cover 45%;
+  }
+}
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(60px);
+  }
+}
+@keyframes reveal-tilt {
+  from {
+    opacity: 0;
+    transform: translateY(80px) rotate(var(--from-tilt, 6deg)) scale(0.92);
+  }
+}
+@keyframes reveal-x {
+  from {
+    opacity: 0;
+    transform: translateX(-12%);
+  }
+}
+@keyframes drift {
+  from {
+    transform: translateY(12%);
+  }
+  to {
+    transform: translateY(-12%);
+  }
+}
+@keyframes draw-view {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* ── Page transitions (React <ViewTransition>, see components/PageTransition) */
+::view-transition {
+  pointer-events: none;
+}
+::view-transition-old(.page-out) {
+  animation: page-out 260ms ease-in both;
+}
+::view-transition-new(.page-in) {
+  animation: page-in 650ms var(--ease-out-soft) 140ms both;
+}
+@keyframes page-out {
+  to {
+    opacity: 0;
+    transform: translateY(-30px) scale(0.97) skewY(-1.5deg);
+    filter: blur(6px);
+  }
+}
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(60px) skewY(2deg);
+    clip-path: inset(100% 0 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+/* Artwork morphs from the grid into the detail page */
+::view-transition-group(.morph) {
+  animation-duration: 550ms;
+  animation-timing-function: var(--ease-out-soft);
+}
+::view-transition-image-pair(.morph) {
+  animation-name: via-blur;
+}
+@keyframes via-blur {
+  40% {
+    filter: blur(4px);
+  }
+}
+/* The header stays put while pages change */
+::view-transition-group(site-header) {
+  animation: none;
+  z-index: 100;
+}
+::view-transition-old(site-header) {
+  display: none;
+}
+::view-transition-new(site-header) {
+  animation: none;
+}
+
+/* ── Respect reduced motion ──────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .marquee {
+    animation: none !important;
+  }
+  ::view-transition-old(*),
+  ::view-transition-new(*),
+  ::view-transition-group(*) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+  }
+}
