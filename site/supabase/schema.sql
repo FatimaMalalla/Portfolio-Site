@@ -128,6 +128,23 @@ create policy "Admin can delete messages" on public.messages
   for delete to authenticated using ((select public.is_admin()));
 
 -- ---------------------------------------------------------------------------
+-- Table access for the website's API roles. Newer Supabase projects don't grant
+-- these automatically. The Row Level Security policies above still decide
+-- which rows each person can read or change.
+-- ---------------------------------------------------------------------------
+grant usage on schema public to anon, authenticated;
+grant execute on function public.is_admin() to anon, authenticated;
+
+grant select on public.items, public.profile to anon, authenticated;
+grant insert, update, delete on public.items to authenticated;
+grant update on public.profile to authenticated;
+
+grant insert on public.messages to anon, authenticated;
+grant select, delete on public.messages to authenticated;
+
+grant select on public.admins to authenticated;
+
+-- ---------------------------------------------------------------------------
 -- Storage: public "media" bucket. Anyone can view files, only the admin can upload.
 -- ---------------------------------------------------------------------------
 insert into storage.buckets (id, name, public, file_size_limit)
