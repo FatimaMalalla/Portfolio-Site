@@ -283,17 +283,17 @@
   .reveal {
     animation: reveal linear both;
     animation-timeline: view();
-    animation-range: entry 0% cover 28%;
+    animation-range: cover 0% cover 260px;
   }
   .reveal-tilt {
     animation: reveal-tilt linear both;
     animation-timeline: view();
-    animation-range: entry 0% cover 32%;
+    animation-range: cover 0% cover 320px;
   }
   .reveal-x {
     animation: reveal-x linear both;
     animation-timeline: view();
-    animation-range: entry 0% cover 35%;
+    animation-range: cover 0% cover 260px;
   }
   .parallax-slow {
     animation: drift linear both;

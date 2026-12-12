@@ -14,7 +14,7 @@ export async function SiteFooter() {
         items={["thanks for scrolling", "made with code & paint", "stay curious", "turn it up"]}
       />
 
-      <div className="container-page grid gap-12 pt-16 pb-10 md:grid-cols-[1.4fr_1fr_1fr]">
+      <div className="container-page relative z-10 grid gap-12 pt-16 pb-10 md:grid-cols-[1.4fr_1fr_1fr]">
         <div>
           <p className="eyebrow">The end (for now)</p>
           <p className="mt-4 max-w-sm font-display text-3xl leading-tight italic">
@@ -66,7 +66,7 @@ export async function SiteFooter() {
       </div>
 
       {/* Giant signature across the bottom */}
-      <div className="relative px-2">
+      <div className="pointer-events-none relative px-2">
         <p
           aria-hidden
           className="text-center font-poster text-[18.5vw] leading-[0.8] text-ink/10 uppercase outline-text select-none"

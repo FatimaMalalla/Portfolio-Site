@@ -156,7 +156,7 @@ export default async function HomePage() {
         <Marquee
           reverse
           className="relative -mt-5 rotate-2 bg-ink py-3 font-display text-2xl text-coal italic sm:text-3xl"
-          items={["carefree", "curious", "loud fonts", "quiet colours", "made by hand", "a little bit rock"]}
+          items={["web apps", "mobile apps", "interfaces", "design systems", "pencil & ink", "oil & watercolour"]}
           separator="☆"
           speed={44}
         />
