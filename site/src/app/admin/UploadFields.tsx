@@ -5,6 +5,13 @@ import { Media } from "@/components/Media";
 import type { ImageRef } from "@/lib/types";
 import { uploadFile } from "./upload";
 
+/** True while any upload field inside the form is still sending a file. */
+export function uploadsInProgress(form: HTMLFormElement) {
+  return form.querySelector("[data-uploading]") !== null;
+}
+
+export const UPLOAD_WAIT_MESSAGE = "Hang on, images are still uploading. Save again once they're done.";
+
 /** One image (or file) with an upload button. Submits `${name}_url` and optionally `${name}_alt`. */
 export function SingleUpload({
   name,
@@ -42,7 +49,10 @@ export function SingleUpload({
   }
 
   return (
-    <fieldset className="rounded-xl border-2 border-dashed border-ink/15 p-4 transition hover:border-olive/50">
+    <fieldset
+      data-uploading={busy || undefined}
+      className="rounded-xl border-2 border-dashed border-ink/15 p-4 transition hover:border-olive/50"
+    >
       <legend className="label px-2">{label}</legend>
       <input type="hidden" name={`${name}_url`} value={url} />
       <div className="flex flex-wrap items-start gap-4">
@@ -118,7 +128,10 @@ export function GalleryUpload({ folder, initial }: { folder: string; initial: Im
     });
 
   return (
-    <fieldset className="rounded-xl border-2 border-dashed border-ink/15 p-4 transition hover:border-olive/50">
+    <fieldset
+      data-uploading={busy > 0 || undefined}
+      className="rounded-xl border-2 border-dashed border-ink/15 p-4 transition hover:border-olive/50"
+    >
       <legend className="label px-2">Gallery images</legend>
       <input type="hidden" name="images" value={JSON.stringify(images)} />
       {images.length > 0 && (

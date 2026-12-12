@@ -6,7 +6,7 @@ import { SECTIONS } from "@/lib/site";
 import type { Item, SectionKey } from "@/lib/types";
 import { saveItem, type FormState } from "./actions";
 import { FormBlock, Notice } from "./AdminUI";
-import { GalleryUpload, SingleUpload } from "./UploadFields";
+import { GalleryUpload, SingleUpload, UPLOAD_WAIT_MESSAGE, uploadsInProgress } from "./UploadFields";
 
 export function Field({
   label,
@@ -52,12 +52,16 @@ export function ItemForm({ item, defaultCategory }: { item?: Item; defaultCatego
   const [state, action, pending] = useActionState<FormState, FormData>(saveItem, {});
   const [category, setCategory] = useState<SectionKey>(item?.category ?? defaultCategory);
   const isArt = category === "sketchbook" || category === "paintings";
+  const [waiting, setWaiting] = useState(false);
 
   return (
     <form
       // Submit manually so React doesn't clear the form when there's a validation error.
       onSubmit={(e) => {
         e.preventDefault();
+        // Saving mid-upload would store the list without the files still on their way.
+        if (uploadsInProgress(e.currentTarget)) return setWaiting(true);
+        setWaiting(false);
         const fd = new FormData(e.currentTarget);
         startTransition(() => action(fd));
       }}
@@ -167,7 +171,7 @@ export function ItemForm({ item, defaultCategory }: { item?: Item; defaultCatego
         <Link href={`/admin?category=${category}`} className="btn-ghost">
           Cancel
         </Link>
-        {state.error && <Notice tone="error">{state.error}</Notice>}
+        {waiting ? <Notice tone="error">{UPLOAD_WAIT_MESSAGE}</Notice> : state.error && <Notice tone="error">{state.error}</Notice>}
       </SaveBar>
     </form>
   );

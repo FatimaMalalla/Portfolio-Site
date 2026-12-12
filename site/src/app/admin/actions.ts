@@ -21,16 +21,17 @@ function safeUrl(value: string) {
   }
 }
 
-function parseImages(raw: string): ImageRef[] {
+/** The gallery list sent by the form, or null if it can't be read (never silently empty). */
+function parseImages(raw: string): ImageRef[] | null {
   try {
     const list = JSON.parse(raw || "[]");
     return Array.isArray(list)
       ? list
           .filter((i) => i && typeof i.url === "string" && safeUrl(i.url))
           .map((i) => ({ url: i.url, alt: String(i.alt ?? "").slice(0, 300) }))
-      : [];
+      : null;
   } catch {
-    return [];
+    return null;
   }
 }
 
@@ -52,6 +53,7 @@ export async function saveItem(_prev: FormState, fd: FormData): Promise<FormStat
   if (cover_url && !cover_alt) return { error: "Add alt text for the cover image (describe it for screen readers)." };
 
   const images = parseImages(str(fd, "images"));
+  if (!images) return { error: "The gallery list couldn't be read, so nothing was saved. Reload the page and try again." };
   if (images.some((i) => !i.alt.trim())) return { error: "Every gallery image needs alt text." };
 
   const yearRaw = str(fd, "year");

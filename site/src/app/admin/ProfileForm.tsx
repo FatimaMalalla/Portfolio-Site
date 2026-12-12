@@ -1,19 +1,22 @@
 "use client";
 
-import { startTransition, useActionState } from "react";
+import { startTransition, useActionState, useState } from "react";
 import type { Profile } from "@/lib/types";
 import { saveProfile, type FormState } from "./actions";
 import { FormBlock, Notice } from "./AdminUI";
 import { Field, SaveBar } from "./ItemForm";
-import { SingleUpload } from "./UploadFields";
+import { SingleUpload, UPLOAD_WAIT_MESSAGE, uploadsInProgress } from "./UploadFields";
 
 export function ProfileForm({ profile }: { profile: Profile }) {
   const [state, action, pending] = useActionState<FormState, FormData>(saveProfile, {});
+  const [waiting, setWaiting] = useState(false);
 
   return (
     <form
       onSubmit={(e) => {
         e.preventDefault();
+        if (uploadsInProgress(e.currentTarget)) return setWaiting(true);
+        setWaiting(false);
         const fd = new FormData(e.currentTarget);
         startTransition(() => action(fd));
       }}
@@ -77,7 +80,7 @@ export function ProfileForm({ profile }: { profile: Profile }) {
         <button type="submit" disabled={pending} className="btn-primary">
           {pending ? "Saving…" : "Save profile"}
         </button>
-        {state.error && <Notice tone="error">{state.error}</Notice>}
+        {waiting ? <Notice tone="error">{UPLOAD_WAIT_MESSAGE}</Notice> : state.error && <Notice tone="error">{state.error}</Notice>}
         {state.ok && <Notice tone="ok">{state.ok}</Notice>}
       </SaveBar>
     </form>
