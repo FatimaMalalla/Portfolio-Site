@@ -42,19 +42,31 @@ export function normalizeItem(row: Partial<Item>): Item {
   };
 }
 
-/** All published items, newest first within each sort group. Cached until an admin edit. */
+/**
+ * Good results are cached until an admin edit. A failed read is cached for
+ * about a minute only, so a brief database hiccup can't blank the site for long.
+ */
+function cacheFor(failed: boolean) {
+  if (failed) cacheLife("minutes");
+  else cacheLife("max");
+}
+
+/** All published items, newest first within each sort group. */
 export async function getAllItems(): Promise<Item[]> {
   "use cache";
-  cacheLife("max");
   cacheTag(CONTENT_TAG);
 
-  if (!isSupabaseConfigured) return [...SEED_ITEMS].sort(bySortOrder);
+  if (!isSupabaseConfigured) {
+    cacheFor(false);
+    return [...SEED_ITEMS].sort(bySortOrder);
+  }
 
   const { data, error } = await createPublicClient()
     .from("items")
     .select("*")
     .eq("published", true);
 
+  cacheFor(Boolean(error));
   if (error) {
     console.error("Failed to load items:", error.message);
     return [];
@@ -76,10 +88,12 @@ export async function getFeatured() {
 
 export async function getProfile(): Promise<Profile> {
   "use cache";
-  cacheLife("max");
   cacheTag(CONTENT_TAG);
 
-  if (!isSupabaseConfigured) return SEED_PROFILE;
+  if (!isSupabaseConfigured) {
+    cacheFor(false);
+    return SEED_PROFILE;
+  }
 
   const { data, error } = await createPublicClient()
     .from("profile")
@@ -87,6 +101,7 @@ export async function getProfile(): Promise<Profile> {
     .eq("id", 1)
     .maybeSingle();
 
+  cacheFor(Boolean(error));
   if (error) console.error("Failed to load profile:", error.message);
   return { ...SEED_PROFILE, ...(data ?? {}) };
 }
